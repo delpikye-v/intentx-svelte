@@ -1,6 +1,6 @@
 {
   "name": "intentx-svelte",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Intent-first headless state management for Svelte powered by intentx-runtime.",
   "license": "MIT",
   "author": "Delpi.Kye",
