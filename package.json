@@ -1,12 +1,12 @@
 {
   "name": "intentx-svelte",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Intent-first headless state management for Svelte powered by intentx-runtime.",
   "license": "MIT",
-  "author": "Delpi.Kye",
+  "author": "Delpi.Kye"
+,
   "sideEffects": false,
   "type": "module",
-
   "main": "./build/index.cjs.js",
   "module": "./build/index.esm.js",
   "types": "./build/index.d.ts",
@@ -20,6 +20,7 @@
   "files": [
     "build"
   ],
+
   "scripts": {
     "clean": "rimraf build",
     "build": "rollup -c",
@@ -33,6 +34,11 @@
   "bugs": {
     "url": "https://github.com/delpikye-v/intentx-svelte/issues"
   },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/delpikye-v"
+  },
+
   "keywords": [
     "svelte",
     "svelte5",
@@ -66,6 +72,6 @@
     "tslib": "^2.8.1"
   },
   "dependencies": {
-    "intentx-runtime": "^0.2.1"
+    "intentx-runtime": ">=0.2.2"
   }
 }
