@@ -55,28 +55,20 @@ intentx solves orchestration.
 
 ---
 
-## 🧠 Mental Model
+## 🧠  Mental Model
 
 ```txt
-UI Event
-   ↓
-emit(intent)
-   ↓
-intent handler
-   ↓
-setState
-   ↓
-computed re-evaluates
-   ↓
-Svelte store updates
-   ↓
-UI re-renders
+UI / HTTP / Queue / Cron
+        ↓
+  intentx-runtime
+        ↓
+Fine-grained reactivity updates UI
 ```
 
-Rendering is reactive.  
-Business logic should be deterministic.  
+Core principle:
 
-intentx-svelte ensures they never mix.
+> Intent is the only mutation entry point.
+> The [runtime](https://www.npmjs.com/package/intentx-runtime) owns behavior. UI only triggers intent.
 
 ---
 
@@ -188,42 +180,90 @@ const counter = useLogic(counterLogic)
 
 ---
 
-## 📡 Scoped Bus
+## 📡  Multiple Logic Communication (Bus)
 
-Shared bus:
+Each `logic` instance is isolated by default.
 
-```ts
-useLogic(logic, {
-  sharedBus: true
-})
-```
+To enable communication between runtimes, you can share an Intent Bus.
 
-Scoped:
+---
+
+### 1️⃣ Scoped Shared Bus (Recommended)
 
 ```ts
+import { useLogic } from "intentx-react"
+
+// ✅ Same scope → shared bus
 useLogic(logic, {
   scope: "dashboard",
   sharedBus: true
 })
+
+// ❌ Different scope → different bus
+useLogic(logic, {
+  scope: "settings",
+  sharedBus: true
+})
 ```
 
-Custom bus:
+<b>How it works</b>
+
+When sharedBus: true is enabled:
+
+- A singleton bus is created per scope
+
+- Same scope → same bus instance
+
+- Different scope → different bus
+
+- No global leakage
+
+If no `scope` is provided:
+
+```ts
+useLogic(logic, {
+  sharedBus: true
+})
+```
+
+→ uses a default global scope bus.
+
+---
+
+### 2️⃣ Custom Bus (Advanced / Cross-Scope)
 
 ```ts
 import { createIntentBus } from "intentx-svelte"
 
 const bus = createIntentBus()
 
-useLogic(logic, {
-  bus
-})
+useLogic(logicA, { bus })
+useLogic(logicB, { bus })
+
 ```
 
-This enables:
+<b>Behavior</b>
 
-- Microfrontend communication
-- Cross-logic intent routing
-- Runtime-level orchestration
+- Full cross-scope communication
+- Manual orchestration control
+- Suitable for:
+  - Microfrontend
+  - App-wide coordination
+  - Complex workflow systems
+
+### 🔍 Behavior Comparison
+
+| Mode                 | Isolation    | Scope-aware | Cross-scope  | Recommended           |
+| -------------------- | -----------  | ----------- | ------------ | --------------------- |
+| Default (no options) | ✅ Full      | ❌           | ❌           | Small/local logic     |
+| `sharedBus: true`    | ❌ Per scope | ✅           | ❌           | Modular apps          |
+| Custom `bus`         | ❌ Manual    | ❌           | ✅           | Advanced architecture |
+
+### 🎯 Recommendation
+
+✅ Use sharedBus for modular communication.  
+✅ Use custom bus for orchestration layer.  
+🚫 Avoid global single bus without scope in large apps.  
 
 ---
 

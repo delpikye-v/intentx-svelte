@@ -1,10 +1,9 @@
-import type { LogicFactory, LogicActions } from "intentx-runtime";
-import { useLogic } from "./useLogic";
-import type { ComputedDef } from "./types";
-export declare function setLogicContext<S extends object, C extends ComputedDef<S>, A extends LogicActions>(key: string, logic: LogicFactory<S, C, A>, options?: Parameters<typeof useLogic<S, C, A>>[1]): {
+import type { LogicFactory, LogicActions, ComputedDef } from "intentx-runtime";
+import type { LogicOptions } from "./useLogic";
+export declare function setLogicContext<S extends object, C extends ComputedDef<S>, A extends LogicActions>(key: string, logic: LogicFactory<S, C, A>, options?: LogicOptions): {
     runtime: import("intentx-runtime").LogicRuntime<S, C, A>;
-    store: import("svelte/store").Writable<Readonly<S & import("intentx-runtime/build/core/runtime").InferComputed<C>>>;
-    state: import("svelte/store").Writable<Readonly<S & import("intentx-runtime/build/core/runtime").InferComputed<C>>>;
+    store: import("svelte/store").Writable<Readonly<S & import("intentx-runtime").InferComputed<C>>>;
+    state: import("svelte/store").Writable<Readonly<S & import("intentx-runtime").InferComputed<C>>>;
     actions: A;
     emit: <P = any>(type: string, payload?: P) => Promise<void>;
 };
