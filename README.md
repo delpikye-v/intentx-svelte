@@ -6,9 +6,7 @@
 
 ---
 
-`intentx-svelte` is an architectural layer for Svelte.
-
-It enforces a strict separation between:
+`intentx-svelte` is an architectural layer for Svelte. It enforces a strict separation between:
 
 - Business Logic (deterministic runtime)
 - UI Rendering (Svelte reactivity)
@@ -98,14 +96,21 @@ export const counterLogic = createLogic({
     double: ({ state }) => state.count * 2
   },
 
-  actions: ({ setState }) => ({
-    inc() {
-      setState(d => {
-        d.count++
-      })
-    }
-  })
+  intents: (bus) => {
+    bus.on("inc", ({ setState }) => {
+      setState((s) => {
+        s.count++;
+      });
+    });
+  },
+
+  actions: {
+    inc({ emit }) {
+      return () => emit("inc");
+    },
+  },
 })
+
 ```
 
 Logic is:
@@ -114,16 +119,6 @@ Logic is:
 - Deterministic
 - Testable without UI
 - Reusable across runtimes
-
----
-
-## 🔌 Svelte Adapter
-
-```ts
-export { useLogic }
-```
-
-`useLogic` creates a runtime instance bound to Svelte's store system.
 
 ---
 
@@ -180,7 +175,7 @@ const counter = useLogic(counterLogic)
 
 ---
 
-## 📡  Multiple Logic Communication (Bus)
+## 📡  Multiple Logic (Bus)
 
 Each `logic` instance is isolated by default.
 
